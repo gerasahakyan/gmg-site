@@ -102,16 +102,12 @@ APERTURE = _aperture()
 # ------------------------------------------------------------------ главная
 home = f'''<section class="hero" id="top">
   <div class="hero-media" id="heroMedia"><canvas id="gl" class="gl"></canvas></div>
-  {APERTURE}
   <div class="wrap">
-    <div class="eyebrow" data-hero>Genius Media Group · свадебная видеосъёмка</div>
     <h1 class="h1">{lines("Ваш день —","<em>как кино</em>")}</h1>
-    <p class="lead" data-hero>Премиальная кинематографичная съёмка с авторским цветом. Москва и Московская область, Армения, Европа.</p>
     <div class="row" data-hero>
       <a class="btn btn-solid magnet" href="/proverit-datu.html" data-cta="hero_date">Проверить дату <span class="arr">→</span></a>
       <a class="btn btn-ghost magnet" href="/kontakty.html" data-cta="hero_contact">Написать нам</a>
     </div>
-    <div class="hero-meta" data-hero><span class="rec"><i></i>REC <span id="tc">00:00:00:00</span></span><span>Москва · Армения · Европа</span><span>Листайте ↓</span></div>
   </div>
 </section>
 
