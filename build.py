@@ -235,7 +235,22 @@ write("proverit-datu.html","Проверить дату — Genius Media Group",
 
 # ------------------------------------------------------------------ отзывы
 rev = page_hero("Отзывы", ["Слова","<em>пар</em>"], "Только настоящие отзывы наших клиентов.", video="p4") + '''
-<section><div class="wrap"><div class="rv" id="reviews-grid"></div></div></section>''' + cta_band("Станьте следующей историей")
+<section><div class="wrap"><div class="rv" id="reviews-grid"></div></div></section>
+<section class="band"><div class="wrap rf-wrap">
+  <div class="eyebrow reveal">Поделитесь впечатлениями</div>
+  <h2 class="reveal">Оставьте отзыв</h2>
+  <p class="note reveal" style="margin-top:12px">Отзыв появится на сайте после проверки командой. Ссылки и контакты в тексте не публикуются.</p>
+  <form id="review-form" class="reveal" novalidate autocomplete="off">
+    <div class="fields">
+      <div><label for="rfName">Ваше имя</label><input id="rfName" class="ym-disable-keys" name="name" type="text" maxlength="60" placeholder="Например, Анна и Иван" required></div>
+      <div class="rf-hp" aria-hidden="true"><label for="rfWeb">Сайт</label><input id="rfWeb" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <div class="full"><label for="rfText">Ваш отзыв</label><textarea id="rfText" class="ym-disable-keys" name="text" rows="6" minlength="20" maxlength="1200" placeholder="Расскажите, как прошла съёмка и что вам запомнилось" required></textarea></div>
+    </div>
+    <label class="consent"><input id="rfConsent" type="checkbox" required><span>Я согласен(на) на обработку моего имени и текста отзыва и на его публикацию на сайте, согласно <a href="/privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</span></label>
+    <div class="rf-msg" id="rfMsg" role="status" aria-live="polite"></div>
+    <div class="row" style="margin-top:22px"><button class="btn btn-solid" type="submit" id="rfBtn">Отправить отзыв <span class="arr">→</span></button></div>
+  </form>
+</div></section>''' + cta_band("Станьте следующей историей")
 write("otzyvy.html","Отзывы — Genius Media Group","Отзывы пар о свадебной съёмке Genius Media Group.", rev, "otzyvy.html")
 
 # ------------------------------------------------------------------ контакты

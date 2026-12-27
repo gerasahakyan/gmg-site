@@ -1,0 +1,19 @@
+[Unit]
+Description=GMG reviews (genius-media.ru)
+After=network.target
+
+[Service]
+User=gmgrev
+Group=gmgrev
+StateDirectory=gmg-reviews
+ExecStart=/usr/bin/python3 /opt/gmg-src/deploy/reviews.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

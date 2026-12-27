@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Модерация отзывов</title>
+<style>
+body{margin:0;background:#06140f;color:#e9efe9;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:26px;margin:0 0 6px}p.s{color:#8fa59a;margin:0 0 26px}
+h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d0b77a;margin:34px 0 12px}
+.c{border:1px solid #ffffff1f;border-radius:14px;padding:18px;margin-bottom:12px;background:#ffffff08}
+.c b{display:block;margin-bottom:6px}.c small{color:#8fa59a;display:block;margin-top:10px}
+.c p{margin:0;white-space:pre-wrap;word-break:break-word}
+.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;padding:10px 16px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff10;color:#e9efe9;cursor:pointer}
+button.ok{background:#1e7a4f;border-color:#1e7a4f}button.del{color:#e8a39b}
+.e{color:#8fa59a}
+</style></head><body><main>
+<h1>Модерация отзывов</h1><p class="s">Здесь вы одобряете или удаляете отзывы с сайта genius-media.ru.</p>
+<h2>Ждут проверки</h2><div id="p"></div>
+<h2>Опубликованы</h2><div id="a"></div>
+<script>
+(function(){
+  var P=document.getElementById("p"),A=document.getElementById("a");
+  function card(r,pend){
+    var d=document.createElement("div");d.className="c";
+    var n=document.createElement("b");n.textContent=r.name;
+    var t=document.createElement("p");t.textContent=r.text;
+    var s=document.createElement("small");s.textContent=(r.created||"").replace("T"," ")+" UTC";
+    var b=document.createElement("div");b.className="b";
+    function btn(label,cls,act){var x=document.createElement("button");x.textContent=label;if(cls)x.className=cls;
+      x.onclick=function(){
+        if(act==="delete"&&!confirm("Удалить отзыв насовсем?"))return;
+        x.disabled=true;
+        fetch("/api/admin/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:r.id,action:act})}).then(load).catch(function(){alert("Не получилось, попробуйте ещё раз")});
+      };b.appendChild(x);}
+    if(pend)btn("Опубликовать","ok","approve");else btn("Снять с сайта","","unpublish");
+    btn("Удалить","del","delete");
+    d.appendChild(n);d.appendChild(t);d.appendChild(s);d.appendChild(b);return d;
+  }
+  function fill(box,list,pend,empty){box.innerHTML="";if(!list.length){var e=document.createElement("p");e.className="e";e.textContent=empty;box.appendChild(e);return}list.forEach(function(r){box.appendChild(card(r,pend))})}
+  function load(){
+    fetch("/api/admin/reviews",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+      var l=j.reviews||[];
+      fill(P,l.filter(function(r){return r.status!=="approved"}),true,"Новых отзывов нет.");
+      fill(A,l.filter(function(r){return r.status==="approved"}),false,"Пока ничего не опубликовано.");
+    }).catch(function(){P.textContent="Не удалось загрузить список.";});
+  }
+  load();
+})();
+</script></main></body></html>

@@ -56,8 +56,33 @@
 
     var rg = $("#reviews-grid");
     if (rg) {
-      if (m.reviews && m.reviews.length) m.reviews.forEach(function (r) { var d = document.createElement("div"); d.className = "q reveal"; var p = document.createElement("p"); p.textContent = r.text; var b = document.createElement("b"); b.textContent = r.author || ""; d.appendChild(p); d.appendChild(b); rg.appendChild(d); });
-      else for (var k = 0; k < 3; k++) { var d = document.createElement("div"); d.className = "q reveal"; d.innerHTML = "<p>Здесь появится отзыв пары. Мы публикуем только настоящие отзывы.</p>"; rg.appendChild(d); }
+      var addQ = function (r) { var d = document.createElement("div"); d.className = "q reveal in"; var p = document.createElement("p"); p.textContent = r.text; var b = document.createElement("b"); b.textContent = r.author || ""; d.appendChild(p); d.appendChild(b); rg.appendChild(d); };
+      var empty = function () { rg.innerHTML = ""; var d = document.createElement("div"); d.className = "q reveal in"; d.innerHTML = "<p>Здесь появятся отзывы пар. Мы публикуем только настоящие отзывы после проверки.</p>"; rg.appendChild(d); };
+      if (m.reviews && m.reviews.length) m.reviews.forEach(addQ);
+      fetch("/api/reviews", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (j && j.reviews && j.reviews.length) { rg.innerHTML = ""; j.reviews.forEach(addQ); }
+        else if (!(m.reviews && m.reviews.length)) empty();
+      }).catch(function () { if (!(m.reviews && m.reviews.length)) empty(); });
+    }
+    var rf = $("#review-form");
+    if (rf) {
+      var t0 = Date.now(), msg = $("#rfMsg"), btn = $("#rfBtn");
+      var say = function (t, ok) { msg.textContent = t; msg.className = "rf-msg " + (ok ? "ok" : "err"); };
+      rf.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("#rfName").value.trim(), text = $("#rfText").value.trim();
+        if (name.length < 2) return say("Укажите ваше имя.");
+        if (text.length < 20) return say("Отзыв слишком короткий: напишите хотя бы пару предложений.");
+        if (!$("#rfConsent").checked) return say("Поставьте галочку согласия.");
+        btn.disabled = true; say("Отправляем…", true);
+        fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, text: text, consent: true, website: $("#rfWeb").value, elapsed: Date.now() - t0 }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (res.ok && res.j.ok) { rf.reset(); say("Спасибо! Отзыв отправлен и появится на сайте после проверки.", true); G.goal && G.goal("review_submit"); }
+            else { say(res.j.message || "Не удалось отправить. Попробуйте позже или напишите нам в мессенджер."); btn.disabled = false; }
+          })
+          .catch(function () { say("Не удалось отправить. Попробуйте позже или напишите нам в мессенджер."); btn.disabled = false; });
+      });
     }
     var a = cfg.author || {};
     function authorFill(el) { el.textContent = a.name || ""; var s = document.createElement("small"); s.textContent = (a.role || "") + (a.handle ? " · " + a.handle : ""); el.appendChild(s); }
